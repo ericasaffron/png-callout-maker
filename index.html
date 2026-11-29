@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ping Generator</title>
+<script>
+  (function(){
+    var p='auto';
+    try{p=localStorage.getItem('pg-theme')||'auto';}catch(e){}
+    var dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme',p==='auto'?(dark?'dark':'light'):p);
+  })();
+</script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#ffffff; --text:#1f2328; --muted:#59636e; --line:#d1d9e0; --panel:#ffffff; --soft:#f6f8fa;
+    --link:#0969da; --accent:#1f2328; --accent-text:#ffffff; --check-a:#ffffff; --check-b:#e6e8ea;
+    --menu:#ffffff; --shadow:0 8px 24px rgba(31,35,40,.15); --hover:#eef1f4;
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0a0c10; --text:#e6edf3; --muted:#9198a1; --line:#30363d; --panel:#11151b; --soft:#151b23;
+    --link:#4493f8; --accent:#e6edf3; --accent-text:#0a0c10; --check-a:#2b2a28; --check-b:#363431;
+    --menu:#151b23; --shadow:0 8px 24px rgba(0,0,0,.55); --hover:#1f2630;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  a{color:var(--link)}
+
+  /* Header */
+  .top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+  .top-in{max-width:1000px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:600;font-size:18px;color:var(--text);text-decoration:none}
+  .menuwrap{position:relative}
+  .icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:var(--text);cursor:pointer;padding:0}
+  .icon:hover,.icon[aria-expanded="true"]{background:var(--hover)}
+  .menu{position:absolute;right:0;top:46px;min-width:220px;background:var(--menu);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:6px}
+  .menu[hidden]{display:none}
+  .menu a,.menu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:var(--text);font:inherit;text-decoration:none;border-radius:6px;cursor:pointer}
+  .menu a:hover,.menu button:hover{background:var(--hover)}
+  .menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+  .menu .lbl{padding:8px 12px 4px;color:var(--muted);font-size:14px}
+  .menu .ck{margin-left:auto}
+  .menu svg{flex:none}
+
+  .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 48px}
+  [hidden]{display:none!important}
+
+  /* Tool */
+  h1.tool-title{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  .grid{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stage{min-height:320px;display:flex;align-items:center;justify-content:center;overflow:auto;border-radius:8px;
+    background-color:var(--check-a);
+    background-image:linear-gradient(45deg,var(--check-b) 25%,transparent 25%,transparent 75%,var(--check-b) 75%),
+                     linear-gradient(45deg,var(--check-b) 25%,transparent 25%,transparent 75%,var(--check-b) 75%);
+    background-size:20px 20px;background-position:0 0,10px 10px;padding:24px}
+  canvas{display:block;max-width:100%;height:auto}
+  .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+  .shapes button{padding:8px 4px;font-size:13px}
+  .card button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+  .card button:hover{border-color:var(--muted)}
+  .card button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .row{margin-bottom:12px}
+  .row label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px}
+  .row label b{color:var(--text);font-weight:600}
+  input[type=range]{width:100%}
+  .txt{width:100%;font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+  .colors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .card .sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);padding:0}
+  .card .sw[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:2px}
+  input[type=color]{width:34px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .card button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;padding:6px}
+  #msg{min-height:20px;margin-top:10px;font-size:13px;color:var(--muted)}
+  .hint{margin:6px 0 0;font-size:12px;color:var(--muted)}
+  .meta{margin-top:8px;font-size:12px;color:var(--muted);text-align:center}
+
+  /* About */
+  .doc{max-width:820px;margin:0 auto}
+  .doc h1{font-size:2.4rem;line-height:1.2;margin:24px 0 16px;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+  .doc h2{font-size:1.7rem;line-height:1.25;margin:40px 0 16px;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+  .doc h3{font-size:1.25rem;margin:28px 0 12px}
+  .doc p,.doc li{font-size:1.1rem}
+  .doc ol,.doc ul{padding-left:1.4em}
+  .doc li{margin:6px 0}
+  .doc code{background:var(--soft);border-radius:6px;padding:.15em .4em;font-size:.9em}
+  .sample{margin:20px 0;border-radius:8px;overflow:hidden;
+    background-color:var(--check-a);
+    background-image:linear-gradient(45deg,var(--check-b) 25%,transparent 25%,transparent 75%,var(--check-b) 75%),
+                     linear-gradient(45deg,var(--check-b) 25%,transparent 25%,transparent 75%,var(--check-b) 75%);
+    background-size:20px 20px;background-position:0 0,10px 10px;border:1px solid var(--line)}
+  .sample svg{display:block;width:100%;height:auto}
+  .tablewrap{overflow-x:auto;margin:16px 0}
+  table{border-collapse:collapse;width:100%;font-size:1rem}
+  th,td{border:1px solid var(--line);padding:10px 14px;text-align:left;vertical-align:top}
+  th{background:var(--soft)}
+  .qa h3{margin-bottom:6px}
+  .qa p{margin-top:0}
+  @media (max-width:600px){.doc h1{font-size:2rem}.doc h2{font-size:1.45rem}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#home">Ping Generator</a>
+    <div class="menuwrap">
+      <button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="menu" id="menu" hidden>
+        <a href="#home" data-nav>Home</a>
+        <a href="#about" data-nav>About</a>
+        <a href="https://github.com/ericasaffron" target="_blank" rel="noopener">Source Code
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        </a>
+        <hr>
+        <div class="lbl">Theme</div>
+        <button data-theme-btn="auto">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          Auto
+          <svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </button>
+        <button data-theme-btn="light">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          Light
+          <svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </button>
+        <button data-theme-btn="dark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+          Dark
+          <svg class="ck" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HOME -->
+  <section id="view-home">
+    <h1 class="tool-title">Ping Generator</h1>
+    <p class="sub">Make outline shapes with a transparent background for UX reviews. Copy or save as PNG.</p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stage"><canvas id="cv" aria-label="Shape preview"></canvas></div>
+        <div class="meta" id="meta"></div>
+      </div>
+
+      <div class="card">
+        <div class="shapes" id="shapes">
+          <button data-shape="rect" aria-pressed="true">Rectangle</button>
+          <button data-shape="rounded" aria-pressed="false">Rounded</button>
+          <button data-shape="ellipse" aria-pressed="false">Ellipse</button>
+          <button data-shape="arrow" aria-pressed="false">Arrow</button>
+          <button data-shape="pin" aria-pressed="false">Number</button>
+          <button data-shape="underline" aria-pressed="false">Underline</button>
+          <button data-shape="cross" aria-pressed="false">Cross</button>
+        </div>
+
+        <div class="row">
+          <label>Line colour</label>
+          <div class="colors" id="strokeColors"></div>
+        </div>
+        <div class="row">
+          <label>Line width <b id="lwv"></b></label>
+          <input type="range" id="lw" min="1" max="24" value="4">
+        </div>
+
+        <div class="row" data-for="rect rounded ellipse pin">
+          <label>Fill colour (paint bucket)</label>
+          <div class="colors" id="fillColors"></div>
+        </div>
+        <div class="row" data-for="rect rounded ellipse pin">
+          <label>Fill opacity <b id="fov"></b></label>
+          <input type="range" id="fo" min="0" max="100" value="0">
+        </div>
+
+        <div class="row" data-for="rounded">
+          <label>Corner radius <b id="rv"></b></label>
+          <input type="range" id="rad" min="0" max="120" value="16">
+        </div>
+        <div class="row" data-for="pin">
+          <label>Number or letter</label>
+          <input type="text" id="num" class="txt" value="1" maxlength="3">
+        </div>
+
+        <div class="row">
+          <label id="wlabel">Width <b id="wv"></b></label>
+          <input type="range" id="w" min="20" max="600" value="220">
+        </div>
+        <div class="row" data-for="rect rounded ellipse cross">
+          <label>Height <b id="hv"></b></label>
+          <input type="range" id="h" min="20" max="400" value="120">
+        </div>
+
+        <div class="row" data-for="rect rounded ellipse cross">
+          <button id="lock" aria-pressed="false" style="width:100%">Lock aspect ratio</button>
+          <p class="hint">Keeps width and height in proportion while you drag the sliders. Line width never changes with size here. A PNG you resize after pasting scales its lines too, so set the final size here and export at 1x.</p>
+        </div>
+
+        <div class="row" data-for="rect rounded ellipse arrow underline cross">
+          <label>Rotation <b id="rotv"></b></label>
+          <input type="range" id="rot" min="0" max="359" value="0">
+        </div>
+
+        <div class="row">
+          <label>Export size</label>
+          <div class="seg" id="scale">
+            <button data-scale="1" aria-pressed="false">1x</button>
+            <button data-scale="2" aria-pressed="true">2x</button>
+            <button data-scale="3" aria-pressed="false">3x</button>
+          </div>
+          <p class="hint">Sets how many pixels the PNG has. 1x matches the sizes above, 2x is twice as sharp when you shrink it in Sheets or Slides, 3x is for scaling up. 2x suits most uses.</p>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="copy">Copy PNG</button>
+          <button id="save">Download PNG</button>
+        </div>
+        <div id="msg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <article id="view-about" class="doc" hidden>
+    <h1>Ping Generator</h1>
+    <p>Create outline shapes with a transparent background to mark up screenshots in UX reviews.</p>
+
+    <div class="sample" aria-hidden="true">
+      <svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ff2d2d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="24" y="30" width="90" height="62"/>
+        <rect x="144" y="30" width="90" height="62" rx="16"/>
+        <ellipse cx="297" cy="61" rx="46" ry="31"/>
+        <path d="M360 61h50"/><path d="M430 61l-22-13v26z" fill="#ff2d2d"/>
+        <circle cx="492" cy="61" r="31"/><text x="492" y="73" text-anchor="middle" font-family="system-ui,sans-serif" font-size="34" font-weight="700" fill="#ff2d2d" stroke="none">1</text>
+        <path d="M550 92h64"/>
+        <path d="M644 36l40 50M684 36l-40 50"/>
+      </svg>
+    </div>
+
+    <h2>How To Use</h2>
+    <ol>
+      <li>Choose a shape.</li>
+      <li>Set the line colour, line width, fill and size.</li>
+      <li>Select Copy PNG, then paste into Google Sheets, Slides or Docs. Or select Download PNG to save the file.</li>
+    </ol>
+    <p>The background is transparent. The checkerboard in the preview only shows where the image is empty.</p>
+
+    <h3>Shapes</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Shape</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Rectangle</td><td>Outline an area of a screen.</td></tr>
+          <tr><td>Rounded</td><td>Outline buttons, cards and other rounded elements.</td></tr>
+          <tr><td>Ellipse</td><td>Circle a single element.</td></tr>
+          <tr><td>Arrow</td><td>Point at something. Rotate it to any angle.</td></tr>
+          <tr><td>Number</td><td>Numbered circle for referring to a point in your notes.</td></tr>
+          <tr><td>Underline</td><td>Underline a label or a line of text.</td></tr>
+          <tr><td>Cross</td><td>Mark something as wrong or to remove.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Controls</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Control</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>Line colour</td><td>Colour of the outline. Pick a preset or a custom colour.</td></tr>
+          <tr><td>Line width</td><td>Thickness of the outline in pixels.</td></tr>
+          <tr><td>Fill colour</td><td>Colour inside the shape.</td></tr>
+          <tr><td>Fill opacity</td><td>0% leaves the inside empty, so only the outline shows.</td></tr>
+          <tr><td>Corner radius</td><td>Roundness of the Rounded shape.</td></tr>
+          <tr><td>Width and Height</td><td>Size of the shape.</td></tr>
+          <tr><td>Lock aspect ratio</td><td>Keeps width and height in proportion.</td></tr>
+          <tr><td>Rotation</td><td>Turns the shape in degrees.</td></tr>
+          <tr><td>Export size</td><td>1x, 2x or 3x the pixels of the size shown.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Q&amp;A</h2>
+    <div class="qa">
+      <h3>Q. Does my image leave my browser?</h3>
+      <p>A. No. Shapes are drawn and exported in your browser. Nothing is uploaded.</p>
+
+      <h3>Q. Can I resize the pasted image and keep the same line width?</h3>
+      <p>A. No. A PNG is made of pixels, so resizing it scales the lines with it. Stretching it also distorts them. Set the final size on the Home page, use Lock aspect ratio if needed, and export at 1x so you do not need to resize it.</p>
+
+      <h3>Q. What does Export size do?</h3>
+      <p>A. It sets how many pixels the PNG has. The shape looks the same, but a higher number stays sharper when scaled down. 2x suits most uses.</p>
+
+      <h3>Q. Copy PNG does not work.</h3>
+      <p>A. Some browsers block copying images to the clipboard. Use Download PNG instead.</p>
+    </div>
+  </article>
+
+</main>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+
+  /* ---------- Menu, theme, routing ---------- */
+  var menuBtn=$('menuBtn'), menu=$('menu');
+  function setMenu(open){menu.hidden=!open;menuBtn.setAttribute('aria-expanded',String(open));}
+  menuBtn.addEventListener('click',function(e){e.stopPropagation();setMenu(menu.hidden);});
+  document.addEventListener('click',function(e){if(!menu.hidden&&!menu.contains(e.target))setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false);});
+  menu.querySelectorAll('[data-nav]').forEach(function(a){a.addEventListener('click',function(){setMenu(false);});});
+
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+  var pref='auto';
+  try{pref=localStorage.getItem('pg-theme')||'auto';}catch(e){}
+  function applyTheme(){
+    var t=pref==='auto'?((mq&&mq.matches)?'dark':'light'):pref;
+    document.documentElement.setAttribute('data-theme',t);
+    menu.querySelectorAll('[data-theme-btn]').forEach(function(b){
+      b.querySelector('.ck').style.visibility=(b.getAttribute('data-theme-btn')===pref)?'visible':'hidden';
+    });
+  }
+  menu.querySelectorAll('[data-theme-btn]').forEach(function(b){
+    b.addEventListener('click',function(){
+      pref=b.getAttribute('data-theme-btn');
+      try{localStorage.setItem('pg-theme',pref);}catch(e){}
+      applyTheme();
+    });
+  });
+  if(mq){var onMq=function(){if(pref==='auto')applyTheme();};
+    if(mq.addEventListener)mq.addEventListener('change',onMq);else if(mq.addListener)mq.addListener(onMq);}
+  applyTheme();
+
+  function route(){
+    var about=(location.hash==='#about');
+    $('view-home').hidden=about;
+    $('view-about').hidden=!about;
+    document.title=about?'About | Ping Generator':'Ping Generator';
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+
+  /* ---------- Shape tool ---------- */
+  var COLORS=['#ff2d2d','#ff8a00','#ffd400','#22c55e','#2563eb','#d946ef','#111111','#ffffff'];
+  var s={shape:'rect',stroke:'#ff2d2d',fill:'#ff2d2d',fo:0,lw:4,w:220,h:120,rot:0,rad:16,num:'1',scale:2};
+  var cv=$('cv'), ctx=cv.getContext('2d');
+
+  function headLen(){return Math.max(14,s.lw*4);}
+
+  function rrect(c,x,y,w,h,r){
+    r=Math.max(0,Math.min(r,w/2,h/2));
+    c.beginPath();
+    c.moveTo(x+r,y);
+    c.lineTo(x+w-r,y); c.arcTo(x+w,y,x+w,y+r,r);
+    c.lineTo(x+w,y+h-r); c.arcTo(x+w,y+h,x+w-r,y+h,r);
+    c.lineTo(x+r,y+h); c.arcTo(x,y+h,x,y+h-r,r);
+    c.lineTo(x,y+r); c.arcTo(x,y,x+r,y,r);
+    c.closePath();
+  }
+
+  function geometry(){
+    var w=s.w,h=s.h,rot=s.rot;
+    if(s.shape==='pin'){w=h=Math.min(s.w,s.h||s.w);h=w;rot=0;}
+    if(s.shape==='arrow'||s.shape==='underline'){h=0;}
+    var rad=rot*Math.PI/180, c=Math.abs(Math.cos(rad)), sn=Math.abs(Math.sin(rad));
+    var pad=s.lw*2+4+(s.shape==='arrow'?headLen()*0.6:0);
+    return {w:w,h:h,rad:rad,pad:pad,bw:w*c+h*sn+2*pad,bh:w*sn+h*c+2*pad};
+  }
+
+  function render(c,scale,g){
+    c.clearRect(0,0,c.canvas.width,c.canvas.height);
+    c.save();
+    c.scale(scale,scale);
+    c.translate(g.bw/2,g.bh/2);
+    c.rotate(g.rad);
+    c.lineWidth=s.lw; c.strokeStyle=s.stroke; c.fillStyle=s.fill;
+    c.lineJoin='miter'; c.lineCap='round';
+    var w=g.w,h=g.h,x=-w/2,y=-h/2;
+    function fillShape(){ if(s.fo>0){c.globalAlpha=s.fo/100;c.fill();c.globalAlpha=1;} }
+
+    if(s.shape==='rect'){
+      c.beginPath(); c.rect(x,y,w,h); fillShape(); c.stroke();
+    } else if(s.shape==='rounded'){
+      rrect(c,x,y,w,h,s.rad); fillShape(); c.stroke();
+    } else if(s.shape==='ellipse'){
+      c.beginPath(); c.ellipse(0,0,w/2,h/2,0,0,Math.PI*2); fillShape(); c.stroke();
+    } else if(s.shape==='pin'){
+      c.beginPath(); c.arc(0,0,w/2,0,Math.PI*2); fillShape(); c.stroke();
+      c.fillStyle=s.stroke;
+      var t=(s.num||'').trim();
+      if(t){
+        var size=w*(t.length>1?0.42:0.55);
+        c.font='700 '+size+'px system-ui,-apple-system,"Segoe UI",sans-serif';
+        c.textAlign='center'; c.textBaseline='middle';
+        c.fillText(t,0,size*0.04);
+      }
+    } else if(s.shape==='underline'){
+      c.beginPath(); c.moveTo(-w/2,0); c.lineTo(w/2,0); c.stroke();
+    } else if(s.shape==='arrow'){
+      var hl=headLen(), hw=hl*0.6, tip=w/2;
+      c.beginPath(); c.moveTo(-w/2,0); c.lineTo(tip-hl*0.8,0); c.stroke();
+      c.fillStyle=s.stroke; c.lineJoin='round';
+      c.beginPath(); c.moveTo(tip,0); c.lineTo(tip-hl,-hw); c.lineTo(tip-hl,hw); c.closePath();
+      c.fill(); c.stroke();
+    } else if(s.shape==='cross'){
+      c.beginPath(); c.moveTo(x,y); c.lineTo(x+w,y+h); c.moveTo(x+w,y); c.lineTo(x,y+h); c.stroke();
+    }
+    c.restore();
+  }
+
+  function draw(){
+    var g=geometry(), sc=2;
+    cv.width=Math.ceil(g.bw*sc); cv.height=Math.ceil(g.bh*sc);
+    cv.style.width=(cv.width/sc)+'px';
+    render(ctx,sc,g);
+    $('meta').textContent=Math.ceil(g.bw*s.scale)+' x '+Math.ceil(g.bh*s.scale)+' px, transparent PNG';
+  }
+
+  function updateLabels(){
+    $('lwv').textContent=s.lw+' px';
+    $('fov').textContent=s.fo+'%';
+    $('rv').textContent=s.rad+' px';
+    $('wv').textContent=s.w+' px';
+    $('hv').textContent=s.h+' px';
+    $('rotv').textContent=s.rot+'°';
+    $('wlabel').firstChild.nodeValue=(s.shape==='arrow'||s.shape==='underline')?'Length ':(s.shape==='pin'?'Size ':'Width ');
+  }
+
+  function updateVisibility(){
+    document.querySelectorAll('#view-home [data-for]').forEach(function(el){
+      el.hidden=el.getAttribute('data-for').split(' ').indexOf(s.shape)<0;
+    });
+  }
+
+  function refresh(){updateLabels();updateVisibility();draw();}
+
+  function makeSwatches(container,key){
+    COLORS.forEach(function(col){
+      var b=document.createElement('button');
+      b.className='sw'; b.style.background=col; b.setAttribute('aria-label',col); b.dataset.color=col;
+      b.setAttribute('aria-pressed',String(s[key]===col));
+      b.addEventListener('click',function(){set(key,col);});
+      container.appendChild(b);
+    });
+    var ci=document.createElement('input');
+    ci.type='color'; ci.value=s[key]; ci.setAttribute('aria-label','Custom colour');
+    ci.addEventListener('input',function(){set(key,ci.value);});
+    container.appendChild(ci);
+    container._ci=ci;
+  }
+  function syncSwatches(container,key){
+    container.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.color===s[key]));});
+    container._ci.value=s[key];
+  }
+  function set(key,val){
+    s[key]=val;
+    if(key==='stroke')syncSwatches($('strokeColors'),'stroke');
+    if(key==='fill')syncSwatches($('fillColors'),'fill');
+    refresh();
+  }
+
+  makeSwatches($('strokeColors'),'stroke');
+  makeSwatches($('fillColors'),'fill');
+
+  $('shapes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    s.shape=b.dataset.shape;
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    refresh();
+  });
+  $('scale').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    s.scale=+b.dataset.scale;
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
+    refresh();
+  });
+  [['lw','lw'],['fo','fo'],['rad','rad'],['w','w'],['h','h'],['rot','rot']].forEach(function(p){
+    $(p[0]).addEventListener('input',function(){s[p[1]]=+this.value;refresh();});
+  });
+  $('num').addEventListener('input',function(){s.num=this.value;refresh();});
+
+  var lockOn=false,ratio=s.h/s.w;
+  function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+  $('lock').addEventListener('click',function(){
+    lockOn=!lockOn; ratio=s.h/s.w;
+    this.setAttribute('aria-pressed',String(lockOn));
+    this.textContent=lockOn?'Aspect ratio locked':'Lock aspect ratio';
+  });
+  $('w').addEventListener('input',function(){if(!lockOn)return;s.h=clamp(Math.round(s.w*ratio),20,400);$('h').value=s.h;refresh();});
+  $('h').addEventListener('input',function(){if(!lockOn)return;s.w=clamp(Math.round(s.h/ratio),20,600);$('w').value=s.w;refresh();});
+
+  function msg(t){$('msg').textContent=t;}
+
+  function toBlob(){
+    return new Promise(function(resolve,reject){
+      var g=geometry(), out=document.createElement('canvas');
+      out.width=Math.ceil(g.bw*s.scale); out.height=Math.ceil(g.bh*s.scale);
+      render(out.getContext('2d'),s.scale,g);
+      out.toBlob(function(b){b?resolve(b):reject(new Error('Could not create PNG'));},'image/png');
+    });
+  }
+
+  $('copy').addEventListener('click',function(){
+    if(!navigator.clipboard||!window.ClipboardItem){msg('Copy is not supported here. Use Download PNG.');return;}
+    var p=toBlob();
+    navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(
+      function(){msg('Copied. Paste it into Sheets, Slides or Docs.');},
+      function(){msg('Copy was blocked by the browser. Use Download PNG.');}
+    );
+  });
+
+  $('save').addEventListener('click',function(){
+    toBlob().then(function(blob){
+      var name='ping-'+s.shape+'.png';
+      var useClaude=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads'):Promise.resolve(null);
+      return useClaude.then(function(d){
+        if(d&&d.save){
+          return d.save({filename:name,data:blob}).then(function(){msg('Saved '+name);},function(err){
+            msg(err&&err.code==='declined'?'Save cancelled.':'Could not save. Try Copy PNG.');
+          });
+        }
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob); a.download=name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+        msg('Saved '+name);
+      });
+    }).catch(function(){msg('Something went wrong creating the PNG.');});
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
