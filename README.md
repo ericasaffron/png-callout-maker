@@ -8,6 +8,10 @@ I made it because Google Sheets won't let you insert a shape unless you draw it 
 
 - Shapes: rectangle, rounded rectangle, ellipse, arrow, numbered circle, underline, cross
 - Line colour and width, fill colour and opacity, corner radius, size, rotation
+- Solid, dashed, dotted or no outline (for highlight blocks)
+- Arrows with one or two heads and adjustable head size
+- Numbered circles that count up after each copy
+- Size in cells: make the image exactly cover a block of spreadsheet cells
 - Type exact values or drag the sliders
 - Lock aspect ratio and rotation presets
 - Export at 1x, 2x or 3x
@@ -16,6 +20,7 @@ I made it because Google Sheets won't let you insert a shape unless you draw it 
 - Copy PNG to the clipboard or download the file
 - Light, dark and auto theme
 - Runs in the browser. Nothing is uploaded.
+- Built to meet WCAG 2.2 AA: keyboard access, screen reader labels, contrast and reflow
 
 ## Run locally
 
