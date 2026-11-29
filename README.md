@@ -1,13 +1,18 @@
-# Ping Generator
+# PNG Callout Maker
 
-Create outline shapes with a transparent background to mark up screenshots in UX reviews. Copy the result as a PNG or download it.
+Create outline shapes with a transparent background, then copy the result as a PNG or download it. Paste it anywhere: Google Sheets, Slides, Docs, screenshots or anything else.
+
+I made it because Google Sheets won't let you insert a shape unless you draw it in the Drawing tool.
 
 ## Features
 
 - Shapes: rectangle, rounded rectangle, ellipse, arrow, numbered circle, underline, cross
 - Line colour and width, fill colour and opacity, corner radius, size, rotation
-- Lock aspect ratio
+- Type exact values or drag the sliders
+- Lock aspect ratio and rotation presets
 - Export at 1x, 2x or 3x
+- Keyboard shortcuts: 1 to 7 pick a shape, Ctrl/Cmd+C copies the PNG
+- Remembers your settings in the browser, with a reset button
 - Copy PNG to the clipboard or download the file
 - Light, dark and auto theme
 - Runs in the browser. Nothing is uploaded.

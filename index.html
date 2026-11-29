@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ping Generator</title>
+<title>PNG Callout Maker</title>
 <script>
   (function(){
     var p='auto';
@@ -61,14 +61,37 @@
                      linear-gradient(45deg,var(--check-b) 25%,transparent 25%,transparent 75%,var(--check-b) 75%);
     background-size:20px 20px;background-position:0 0,10px 10px;padding:24px}
   canvas{display:block;max-width:100%;height:auto}
-  .shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-  .shapes button{padding:8px 4px;font-size:13px}
+  .col{display:grid;gap:16px;min-width:0}
+  .shapes{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .card .shapes button{flex:1 1 auto;padding:8px 10px;white-space:nowrap}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  .pair>div{min-width:0}
+  @media (max-width:520px){.pair{grid-template-columns:1fr}}
   .card button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
   .card button:hover{border-color:var(--muted)}
   .card button[aria-pressed="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
   .row{margin-bottom:12px}
   .row label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:4px}
   .row label b{color:var(--text);font-weight:600}
+  .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+  .row .lab label{margin:0}
+  .nb{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+  .nb input{width:64px;font:inherit;font-size:13px;font-weight:600;color:var(--text);text-align:right;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+  .nb i{font-style:normal;min-width:14px}
+  .card .colors button.match{flex-basis:100%;padding:5px 10px;font-size:13px;margin-bottom:2px}
+  .cellfit{border-top:1px solid var(--line);padding-top:12px}
+  .cells{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .cells .nb input{width:52px}
+  .cells .x{margin:0 2px}
+  .card .cells button{padding:4px 14px;margin-left:auto;font-size:14px}
+  .nb input.sm{width:52px;font-weight:400;font-size:12px;padding:1px 4px}
+  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .card .presets button{padding:5px 0;font-size:13px}
+  .card button.subtle{width:100%;margin-top:6px;background:transparent;color:var(--muted);border-color:transparent;font-size:14px}
+  .card button.subtle:hover{color:var(--text);border-color:var(--line)}
+  kbd{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--soft);color:var(--text)}
+  .keys{margin-top:4px}
+  @media (hover:none){.keys{display:none}}
   input[type=range]{width:100%}
   .txt{width:100%;font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
   .colors{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -111,7 +134,7 @@
 
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#home">Ping Generator</a>
+    <a class="brand" href="#home">PNG Callout Maker</a>
     <div class="menuwrap">
       <button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -119,7 +142,7 @@
       <div class="menu" id="menu" hidden>
         <a href="#home" data-nav>Home</a>
         <a href="#about" data-nav>About</a>
-        <a href="https://github.com/ericasaffron/ping-generator" target="_blank" rel="noopener">Source Code
+        <a href="https://github.com/ericasaffron/png-callout-maker" target="_blank" rel="noopener">Source Code
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
         </a>
         <hr>
@@ -148,70 +171,111 @@
 
   <!-- HOME -->
   <section id="view-home">
-    <h1 class="tool-title">Ping Generator</h1>
-    <p class="sub">Make outline shapes with a transparent background for UX reviews. Copy or save as PNG.</p>
+    <h1 class="tool-title">PNG Callout Maker</h1>
+    <p class="sub">Make outline shapes with a transparent background. Copy or save as PNG.</p>
 
     <div class="grid">
-      <div class="card">
-        <div class="stage"><canvas id="cv" aria-label="Shape preview"></canvas></div>
-        <div class="meta" id="meta"></div>
+      <div class="col">
+        <div class="card">
+          <div class="stage"><canvas id="cv" aria-label="Shape preview"></canvas></div>
+          <div class="meta" id="meta"></div>
+        </div>
+
+        <div class="card">
+          <div class="shapes" id="shapes">
+            <button data-shape="rect" aria-pressed="true">Rectangle</button>
+            <button data-shape="rounded" aria-pressed="false">Rounded</button>
+            <button data-shape="ellipse" aria-pressed="false">Ellipse</button>
+            <button data-shape="arrow" aria-pressed="false">Arrow</button>
+            <button data-shape="pin" aria-pressed="false">Number</button>
+            <button data-shape="underline" aria-pressed="false">Underline</button>
+            <button data-shape="cross" aria-pressed="false">Cross</button>
+          </div>
+
+          <div class="pair">
+            <div>
+              <div class="row">
+                <label>Line colour</label>
+                <div class="colors" id="strokeColors"></div>
+              </div>
+              <div class="row">
+                <div class="lab"><label for="lw">Line width</label><span class="nb"><input type="number" id="lwn" min="1" max="24" step="1" inputmode="numeric" aria-label="Line width in pixels"><i>px</i></span></div>
+                <input type="range" id="lw" min="1" max="24" value="4">
+              </div>
+              <div class="row" data-for="rect rounded ellipse pin">
+                <label>Fill colour (paint bucket)</label>
+                <div class="colors" id="fillColors"></div>
+              </div>
+              <div class="row" data-for="rect rounded ellipse pin">
+                <div class="lab"><label for="fo">Fill opacity</label><span class="nb"><input type="number" id="fon" min="0" max="100" step="1" inputmode="numeric" aria-label="Fill opacity in percent"><i>%</i></span></div>
+                <input type="range" id="fo" min="0" max="100" value="0">
+                <div class="presets" id="foPresets" role="group" aria-label="Fill opacity presets">
+                  <button data-fo="0">0%</button>
+                  <button data-fo="30">30%</button>
+                  <button data-fo="50">50%</button>
+                  <button data-fo="100">100%</button>
+                </div>
+              </div>
+              <div class="row" data-for="pin">
+                <label>Number colour</label>
+                <div class="colors" id="numColors"><button class="match" id="numMatch" aria-pressed="true">Same as line</button></div>
+              </div>
+            </div>
+            <div>
+              <div class="row">
+                <div class="lab"><label for="w" id="wlabel">Width</label><span class="nb"><input type="number" id="wn" min="5" max="1200" step="1" inputmode="numeric" aria-labelledby="wlabel"><i>px</i></span></div>
+                <input type="range" id="w" min="5" max="1200" value="220">
+              </div>
+              <div class="row" data-for="rect rounded ellipse cross">
+                <div class="lab"><label for="h">Height</label><span class="nb"><input type="number" id="hn" min="5" max="630" step="1" inputmode="numeric" aria-label="Height in pixels"><i>px</i></span></div>
+                <input type="range" id="h" min="5" max="630" value="120">
+              </div>
+
+              <div class="row cellfit" data-for="rect rounded ellipse cross arrow underline">
+                <label>Size in cells</label>
+                <div class="cells">
+                  <span class="nb"><input type="number" id="cols" min="1" max="50" step="1" inputmode="numeric" aria-label="Columns"><i>cols</i></span>
+                  <span class="nb" data-for="rect rounded ellipse cross"><span class="x">×</span><input type="number" id="rows" min="1" max="100" step="1" inputmode="numeric" aria-label="Rows"><i>rows</i></span>
+                  <button id="fitCells">Fit</button>
+                </div>
+                <p class="hint">Cell size
+                  <span class="nb"><input type="number" id="cw" min="5" max="1000" step="1" inputmode="numeric" aria-label="Column width in pixels" class="sm"></span> ×
+                  <span class="nb" data-for="rect rounded ellipse cross"><input type="number" id="rh" min="5" max="500" step="1" inputmode="numeric" aria-label="Row height in pixels" class="sm"></span> px.
+                  Sheets default is 100 × 21.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="card">
-        <div class="shapes" id="shapes">
-          <button data-shape="rect" aria-pressed="true">Rectangle</button>
-          <button data-shape="rounded" aria-pressed="false">Rounded</button>
-          <button data-shape="ellipse" aria-pressed="false">Ellipse</button>
-          <button data-shape="arrow" aria-pressed="false">Arrow</button>
-          <button data-shape="pin" aria-pressed="false">Number</button>
-          <button data-shape="underline" aria-pressed="false">Underline</button>
-          <button data-shape="cross" aria-pressed="false">Cross</button>
-        </div>
-
-        <div class="row">
-          <label>Line colour</label>
-          <div class="colors" id="strokeColors"></div>
-        </div>
-        <div class="row">
-          <label>Line width <b id="lwv"></b></label>
-          <input type="range" id="lw" min="1" max="24" value="4">
-        </div>
-
-        <div class="row" data-for="rect rounded ellipse pin">
-          <label>Fill colour (paint bucket)</label>
-          <div class="colors" id="fillColors"></div>
-        </div>
-        <div class="row" data-for="rect rounded ellipse pin">
-          <label>Fill opacity <b id="fov"></b></label>
-          <input type="range" id="fo" min="0" max="100" value="0">
-        </div>
-
         <div class="row" data-for="rounded">
-          <label>Corner radius <b id="rv"></b></label>
+          <div class="lab"><label for="rad">Corner radius</label><span class="nb"><input type="number" id="radn" min="0" max="120" step="1" inputmode="numeric" aria-label="Corner radius in pixels"><i>px</i></span></div>
           <input type="range" id="rad" min="0" max="120" value="16">
         </div>
         <div class="row" data-for="pin">
-          <label>Number or letter</label>
+          <label for="num">Number or letter</label>
           <input type="text" id="num" class="txt" value="1" maxlength="3">
-        </div>
-
-        <div class="row">
-          <label id="wlabel">Width <b id="wv"></b></label>
-          <input type="range" id="w" min="20" max="600" value="220">
-        </div>
-        <div class="row" data-for="rect rounded ellipse cross">
-          <label>Height <b id="hv"></b></label>
-          <input type="range" id="h" min="20" max="400" value="120">
         </div>
 
         <div class="row" data-for="rect rounded ellipse cross">
           <button id="lock" aria-pressed="false" style="width:100%">Lock aspect ratio</button>
-          <p class="hint">Keeps width and height in proportion while you drag the sliders. Line width never changes with size here. A PNG you resize after pasting scales its lines too, so set the final size here and export at 1x.</p>
+          <p class="hint">Keeps width and height in proportion.</p>
         </div>
 
         <div class="row" data-for="rect rounded ellipse arrow underline cross">
-          <label>Rotation <b id="rotv"></b></label>
+          <div class="lab"><label for="rot">Rotation</label><span class="nb"><input type="number" id="rotn" min="0" max="359" step="1" inputmode="numeric" aria-label="Rotation in degrees"><i>°</i></span></div>
           <input type="range" id="rot" min="0" max="359" value="0">
+          <div class="presets" id="rotPresets" role="group" aria-label="Rotation presets">
+            <button data-rot="0">0°</button>
+            <button data-rot="45">45°</button>
+            <button data-rot="90">90°</button>
+            <button data-rot="135">135°</button>
+            <button data-rot="180">180°</button>
+            <button data-rot="225">225°</button>
+            <button data-rot="270">270°</button>
+            <button data-rot="315">315°</button>
+          </div>
         </div>
 
         <div class="row">
@@ -221,22 +285,25 @@
             <button data-scale="2" aria-pressed="true">2x</button>
             <button data-scale="3" aria-pressed="false">3x</button>
           </div>
-          <p class="hint">Sets how many pixels the PNG has. 1x matches the sizes above, 2x is twice as sharp when you shrink it in Sheets or Slides, 3x is for scaling up. 2x suits most uses.</p>
+          <p class="hint">2x suits most uses. <a href="#about">Learn more</a></p>
         </div>
 
         <div class="actions">
-          <button class="primary" id="copy">Copy PNG</button>
+          <button class="primary" id="copy" aria-keyshortcuts="Control+C Meta+C">Copy PNG</button>
           <button id="save">Download PNG</button>
         </div>
         <div id="msg" role="status" aria-live="polite"></div>
+        <p class="hint keys">Shortcuts: <kbd>1</kbd>–<kbd>7</kbd> pick a shape, <kbd id="modkey">Ctrl</kbd>+<kbd>C</kbd> copies the PNG.</p>
+        <button class="subtle" id="reset">Reset this shape</button>
       </div>
     </div>
   </section>
 
   <!-- ABOUT -->
   <article id="view-about" class="doc" hidden>
-    <h1>Ping Generator</h1>
-    <p>Create outline shapes with a transparent background to mark up screenshots in UX reviews.</p>
+    <h1>PNG Callout Maker</h1>
+    <p>Create outline shapes with a transparent background, then paste them wherever you need them.</p>
+    <p>I made this because Google Sheets won't let you insert a shape unless you draw it in the Drawing tool, and that got annoying. Now I make the shape here and paste it in as an image. Use it for whatever you like.</p>
 
     <div class="sample" aria-hidden="true">
       <svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#ff2d2d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -267,7 +334,7 @@
           <tr><td>Rounded</td><td>Outline buttons, cards and other rounded elements.</td></tr>
           <tr><td>Ellipse</td><td>Circle a single element.</td></tr>
           <tr><td>Arrow</td><td>Point at something. Rotate it to any angle.</td></tr>
-          <tr><td>Number</td><td>Numbered circle for referring to a point in your notes.</td></tr>
+          <tr><td>Number</td><td>Numbered circle for referring to a point in your notes. Up to 3 characters.</td></tr>
           <tr><td>Underline</td><td>Underline a label or a line of text.</td></tr>
           <tr><td>Cross</td><td>Mark something as wrong or to remove.</td></tr>
         </tbody>
@@ -281,13 +348,28 @@
         <tbody>
           <tr><td>Line colour</td><td>Colour of the outline. Pick a preset or a custom colour.</td></tr>
           <tr><td>Line width</td><td>Thickness of the outline in pixels.</td></tr>
-          <tr><td>Fill colour</td><td>Colour inside the shape.</td></tr>
-          <tr><td>Fill opacity</td><td>0% leaves the inside empty, so only the outline shows.</td></tr>
+          <tr><td>Fill colour</td><td>Colour inside the shape. Picking one while Fill opacity is 0% sets it to 30% so the fill shows.</td></tr>
+          <tr><td>Fill opacity</td><td>0% leaves the inside empty, so only the outline shows. Use the preset buttons for 0%, 30%, 50% or a solid 100% fill.</td></tr>
           <tr><td>Corner radius</td><td>Roundness of the Rounded shape.</td></tr>
+          <tr><td>Number colour</td><td>Colour of the number or letter in the Number shape. Same as line follows the line colour. The number always sits on top of the fill, so a filled circle with a white number works.</td></tr>
           <tr><td>Width and Height</td><td>Size of the shape.</td></tr>
+          <tr><td>Size in cells</td><td>Makes the image exactly the size of a block of spreadsheet cells, such as 3 columns × 2 rows, with the outline just inside the edges. Set the cell size if your columns or rows are not the default 100 × 21 px. After pasting, drag the image so its top-left corner sits on the top-left corner of the first cell. Select Fit again if you change the line width.</td></tr>
           <tr><td>Lock aspect ratio</td><td>Keeps width and height in proportion.</td></tr>
-          <tr><td>Rotation</td><td>Turns the shape in degrees.</td></tr>
+          <tr><td>Rotation</td><td>Turns the shape in degrees. Use the preset buttons for common angles.</td></tr>
           <tr><td>Export size</td><td>1x, 2x or 3x the pixels of the size shown.</td></tr>
+          <tr><td>Reset this shape</td><td>Puts the selected shape back to how it started, and stays on that shape. Other shapes, export size and cell size are not changed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Drag a slider, or type an exact value in the box next to it.</p>
+
+    <h3>Keyboard Shortcuts</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Keys</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>1 to 7</td><td>Pick a shape, in the order shown on the Home page.</td></tr>
+          <tr><td>Ctrl+C (Cmd+C on Mac)</td><td>Copy the PNG. Works when no text is selected and you are not typing in a box.</td></tr>
         </tbody>
       </table>
     </div>
@@ -297,8 +379,16 @@
       <h3>Q. Does my image leave my browser?</h3>
       <p>A. No. Shapes are drawn and exported in your browser. Nothing is uploaded.</p>
 
+      <h3>Q. Are my settings saved?</h3>
+      <p>A. Yes, in this browser only. Each shape remembers its own colours, sizes and other settings, so switching shapes brings back how you left that shape. Export size and cell size are shared by all shapes. Select Reset this shape to put only the selected shape back to its defaults.</p>
+
       <h3>Q. Can I resize the pasted image and keep the same line width?</h3>
-      <p>A. No. A PNG is made of pixels, so resizing it scales the lines with it. Stretching it also distorts them. Set the final size on the Home page, use Lock aspect ratio if needed, and export at 1x so you do not need to resize it.</p>
+      <p>A. No. A PNG is made of pixels, so resizing it scales the lines with it. Dragging a side handle stretches it, which makes some lines thicker and blurry and others thinner. Instead:</p>
+      <ul>
+        <li>Set the final size here before copying. Size in cells does this for spreadsheets.</li>
+        <li>If you must resize after pasting, drag a corner handle, not a side. The lines change evenly instead of going lopsided.</li>
+        <li>For a box around cells in Google Sheets, a cell border may suit you better. Select the cells, open Borders, pick a colour and a line style, then choose the outer border. It moves and resizes with the cells, and the line width never changes.</li>
+      </ul>
 
       <h3>Q. What does Export size do?</h3>
       <p>A. It sets how many pixels the PNG has. The shape looks the same, but a higher number stays sharper when scaled down. 2x suits most uses.</p>
@@ -347,7 +437,7 @@
     var about=(location.hash==='#about');
     $('view-home').hidden=about;
     $('view-about').hidden=!about;
-    document.title=about?'About | Ping Generator':'Ping Generator';
+    document.title=about?'About | PNG Callout Maker':'PNG Callout Maker';
     window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);
@@ -355,7 +445,52 @@
 
   /* ---------- Shape tool ---------- */
   var COLORS=['#ff2d2d','#ff8a00','#ffd400','#22c55e','#2563eb','#d946ef','#111111','#ffffff'];
-  var s={shape:'rect',stroke:'#ff2d2d',fill:'#ff2d2d',fo:0,lw:4,w:220,h:120,rot:0,rad:16,num:'1',scale:2};
+  var SHAPES=['rect','rounded','ellipse','arrow','pin','underline','cross'];
+  var RANGES=['lw','fo','w','h','rad','rot'];
+  var CELLS=['cols','rows','cw','rh'];
+  var DEF={shape:'rect',stroke:'#ff2d2d',fill:'#ff2d2d',fo:0,lw:4,w:220,h:120,rot:0,rad:16,num:'1',numColor:'line',scale:2,lock:false,
+           cols:2,rows:2,cw:100,rh:21};
+  var STORE='pg-settings';
+  function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+  function limits(k){var r=$(k);return [+r.min,+r.max];}
+  // Each shape keeps its own copy of these. Shape, export size and cell sizes are shared.
+  var PER=['stroke','fill','fo','lw','w','h','rot','rad','num','numColor','lock'];
+  function copyDefaults(){var o={};for(var k in DEF)o[k]=DEF[k];o.per={};return o;}
+
+  // Copy valid per-shape values from src into out, ignoring anything missing or invalid
+  function cleanShape(src,out){
+    if(!src||typeof src!=='object')return out;
+    ['stroke','fill','numColor'].forEach(function(k){if(typeof src[k]==='string'&&/^#[0-9a-f]{6}$/i.test(src[k]))out[k]=src[k].toLowerCase();});
+    if(src.numColor==='line')out.numColor='line';
+    RANGES.forEach(function(k){var v=Number(src[k]);if(src[k]!=null&&isFinite(v)){var m=limits(k);out[k]=clamp(Math.round(v),m[0],m[1]);}});
+    if(typeof src.num==='string')out.num=src.num.slice(0,3);
+    if(typeof src.lock==='boolean')out.lock=src.lock;
+    return out;
+  }
+  function shapeDefaults(){var o={};PER.forEach(function(k){o[k]=DEF[k];});return o;}
+
+  // Restore the last settings
+  function load(){
+    var o=null,out=copyDefaults();
+    try{o=JSON.parse(localStorage.getItem(STORE));}catch(e){}
+    if(!o||typeof o!=='object')return out;
+    if(SHAPES.indexOf(o.shape)>=0)out.shape=o.shape;
+    CELLS.forEach(function(k){var v=Number(o[k]);if(o[k]!=null&&isFinite(v)){var m=limits(k);out[k]=clamp(Math.round(v),m[0],m[1]);}});
+    if([1,2,3].indexOf(o.scale)>=0)out.scale=o.scale;
+    if(o.per&&typeof o.per==='object'){
+      SHAPES.forEach(function(sh){if(o.per[sh])out.per[sh]=cleanShape(o.per[sh],shapeDefaults());});
+    } else {
+      // Settings saved before shapes had their own: apply them to the saved shape only
+      out.per[out.shape]=cleanShape(o,shapeDefaults());
+    }
+    var cur=out.per[out.shape]||shapeDefaults();
+    PER.forEach(function(k){out[k]=cur[k];});
+    return out;
+  }
+  function remember(){var o={};PER.forEach(function(k){o[k]=s[k];});s.per[s.shape]=o;}
+  function save(){remember();try{localStorage.setItem(STORE,JSON.stringify(s));}catch(e){}}
+
+  var s=load();
   var cv=$('cv'), ctx=cv.getContext('2d');
 
   function headLen(){return Math.max(14,s.lw*4);}
@@ -373,12 +508,18 @@
 
   function geometry(){
     var w=s.w,h=s.h,rot=s.rot;
-    if(s.shape==='pin'){w=h=Math.min(s.w,s.h||s.w);h=w;rot=0;}
+    if(s.shape==='pin'){w=h=s.w;rot=0;}
     if(s.shape==='arrow'||s.shape==='underline'){h=0;}
     var rad=rot*Math.PI/180, c=Math.abs(Math.cos(rad)), sn=Math.abs(Math.sin(rad));
-    var pad=s.lw*2+4+(s.shape==='arrow'?headLen()*0.6:0);
-    return {w:w,h:h,rad:rad,pad:pad,bw:w*c+h*sn+2*pad,bh:w*sn+h*c+2*pad};
+    // Crop tight to the outer edge of the line: the line is centred on the shape's
+    // edge, so half of it sits outside. Square corners, round caps and round joins
+    // all stay inside this box, even when rotated.
+    var ow=w+s.lw, oh=h+s.lw;
+    if(s.shape==='arrow')oh=2*headLen()*0.6+s.lw;
+    return {w:w,h:h,rad:rad,bw:ow*c+oh*sn,bh:ow*sn+oh*c};
   }
+
+  function numColor(){return s.numColor==='line'?s.stroke:s.numColor;}
 
   function render(c,scale,g){
     c.clearRect(0,0,c.canvas.width,c.canvas.height);
@@ -399,9 +540,10 @@
       c.beginPath(); c.ellipse(0,0,w/2,h/2,0,0,Math.PI*2); fillShape(); c.stroke();
     } else if(s.shape==='pin'){
       c.beginPath(); c.arc(0,0,w/2,0,Math.PI*2); fillShape(); c.stroke();
-      c.fillStyle=s.stroke;
+      // The number is drawn last, at full opacity, so it always sits on top of the fill and circle
       var t=(s.num||'').trim();
       if(t){
+        c.globalAlpha=1; c.fillStyle=numColor();
         var size=w*(t.length>1?0.42:0.55);
         c.font='700 '+size+'px system-ui,-apple-system,"Segoe UI",sans-serif';
         c.textAlign='center'; c.textBaseline='middle';
@@ -429,14 +571,30 @@
     $('meta').textContent=Math.ceil(g.bw*s.scale)+' x '+Math.ceil(g.bh*s.scale)+' px, transparent PNG';
   }
 
-  function updateLabels(){
-    $('lwv').textContent=s.lw+' px';
-    $('fov').textContent=s.fo+'%';
-    $('rv').textContent=s.rad+' px';
-    $('wv').textContent=s.w+' px';
-    $('hv').textContent=s.h+' px';
-    $('rotv').textContent=s.rot+'°';
-    $('wlabel').firstChild.nodeValue=(s.shape==='arrow'||s.shape==='underline')?'Length ':(s.shape==='pin'?'Size ':'Width ');
+  function pressed(container,attr,val){
+    container.querySelectorAll('button['+attr+']').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute(attr)===String(val)));});
+  }
+
+  // Push the current settings into every control
+  function syncUI(){
+    var active=document.activeElement;
+    RANGES.forEach(function(k){
+      $(k).value=s[k];
+      var n=$(k+'n'); if(n!==active)n.value=s[k];
+    });
+    CELLS.forEach(function(k){if($(k)!==active)$(k).value=s[k];});
+    $('wlabel').textContent=(s.shape==='arrow'||s.shape==='underline')?'Length':(s.shape==='pin'?'Size':'Width');
+    pressed($('shapes'),'data-shape',s.shape);
+    pressed($('scale'),'data-scale',s.scale);
+    pressed($('rotPresets'),'data-rot',s.rot);
+    pressed($('foPresets'),'data-fo',s.fo);
+    syncSwatches($('strokeColors'),'stroke');
+    syncSwatches($('fillColors'),'fill');
+    syncSwatches($('numColors'),'numColor');
+    $('numMatch').setAttribute('aria-pressed',String(s.numColor==='line'));
+    if($('num')!==active)$('num').value=s.num;
+    $('lock').setAttribute('aria-pressed',String(s.lock));
+    $('lock').textContent=s.lock?'Aspect ratio locked':'Lock aspect ratio';
   }
 
   function updateVisibility(){
@@ -445,62 +603,131 @@
     });
   }
 
-  function refresh(){updateLabels();updateVisibility();draw();}
+  function refresh(){syncUI();updateVisibility();draw();save();}
+
+  // Store the current shape's settings, then bring back the new shape's own
+  function switchShape(sh){
+    if(sh===s.shape)return;
+    remember();
+    s.shape=sh;
+    var o=s.per[sh]||shapeDefaults();
+    PER.forEach(function(k){s[k]=o[k];});
+    ratio=s.h/s.w;
+    refresh();
+  }
 
   function makeSwatches(container,key){
     COLORS.forEach(function(col){
       var b=document.createElement('button');
       b.className='sw'; b.style.background=col; b.setAttribute('aria-label',col); b.dataset.color=col;
-      b.setAttribute('aria-pressed',String(s[key]===col));
       b.addEventListener('click',function(){set(key,col);});
       container.appendChild(b);
     });
     var ci=document.createElement('input');
-    ci.type='color'; ci.value=s[key]; ci.setAttribute('aria-label','Custom colour');
+    ci.type='color'; ci.setAttribute('aria-label','Custom colour');
     ci.addEventListener('input',function(){set(key,ci.value);});
     container.appendChild(ci);
     container._ci=ci;
   }
   function syncSwatches(container,key){
     container.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.color===s[key]));});
-    container._ci.value=s[key];
+    container._ci.value=(s[key]==='line')?s.stroke:s[key];
   }
   function set(key,val){
     s[key]=val;
-    if(key==='stroke')syncSwatches($('strokeColors'),'stroke');
-    if(key==='fill')syncSwatches($('fillColors'),'fill');
+    // A fill colour is invisible at 0% opacity, so make it show
+    if(key==='fill'&&s.fo===0)s.fo=30;
     refresh();
   }
 
   makeSwatches($('strokeColors'),'stroke');
   makeSwatches($('fillColors'),'fill');
+  makeSwatches($('numColors'),'numColor');
+  $('numMatch').addEventListener('click',function(){set('numColor','line');});
 
+  // Number keys 1-7 match the shape buttons, in order
+  $('shapes').querySelectorAll('button').forEach(function(b,i){
+    b.title=b.textContent+' ('+(i+1)+')';
+    b.setAttribute('aria-keyshortcuts',String(i+1));
+  });
   $('shapes').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b)return;
-    s.shape=b.dataset.shape;
-    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
-    refresh();
+    switchShape(b.dataset.shape);
   });
   $('scale').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b)return;
-    s.scale=+b.dataset.scale;
-    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
-    refresh();
+    s.scale=+b.dataset.scale; refresh();
   });
-  [['lw','lw'],['fo','fo'],['rad','rad'],['w','w'],['h','h'],['rot','rot']].forEach(function(p){
-    $(p[0]).addEventListener('input',function(){s[p[1]]=+this.value;refresh();});
+  $('foPresets').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    s.fo=+b.dataset.fo; refresh();
+  });
+  $('rotPresets').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    s.rot=+b.dataset.rot; refresh();
   });
   $('num').addEventListener('input',function(){s.num=this.value;refresh();});
 
-  var lockOn=false,ratio=s.h/s.w;
-  function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
-  $('lock').addEventListener('click',function(){
-    lockOn=!lockOn; ratio=s.h/s.w;
-    this.setAttribute('aria-pressed',String(lockOn));
-    this.textContent=lockOn?'Aspect ratio locked':'Lock aspect ratio';
+  var ratio=s.h/s.w;
+  function setVal(k,v){
+    var m=limits(k);
+    s[k]=clamp(Math.round(v),m[0],m[1]);
+    var lw=limits('w'), lh=limits('h');
+    if(s.lock&&k==='w')s.h=clamp(Math.round(s.w*ratio),lh[0],lh[1]);
+    if(s.lock&&k==='h')s.w=clamp(Math.round(s.h/ratio),lw[0],lw[1]);
+    refresh();
+  }
+  RANGES.forEach(function(k){
+    var n=$(k+'n'), m=limits(k);
+    $(k).addEventListener('input',function(){setVal(k,+this.value);});
+    // Apply typed values as soon as they are in range; tidy up when the box is left
+    n.addEventListener('input',function(){
+      var v=parseFloat(this.value);
+      if(isFinite(v)&&v>=m[0]&&v<=m[1])setVal(k,v);
+    });
+    n.addEventListener('change',function(){
+      var v=parseFloat(this.value);
+      if(isFinite(v)){
+        if(k==='rot')v=((Math.round(v)%360)+360)%360;
+        setVal(k,v);
+      }
+      this.value=s[k];
+    });
+    n.addEventListener('keydown',function(e){if(e.key==='Enter')this.blur();});
   });
-  $('w').addEventListener('input',function(){if(!lockOn)return;s.h=clamp(Math.round(s.w*ratio),20,400);$('h').value=s.h;refresh();});
-  $('h').addEventListener('input',function(){if(!lockOn)return;s.w=clamp(Math.round(s.h/ratio),20,600);$('w').value=s.w;refresh();});
+
+  $('lock').addEventListener('click',function(){
+    s.lock=!s.lock; ratio=s.h/s.w; refresh();
+  });
+
+  // Size in cells: make the outline cover an exact block of spreadsheet cells
+  function readCell(k){
+    var v=parseFloat($(k).value), m=limits(k);
+    s[k]=isFinite(v)?clamp(Math.round(v),m[0],m[1]):s[k];
+  }
+  function fitCells(){
+    CELLS.forEach(readCell);
+    var lw=limits('w'), lh=limits('h'), line=(s.shape==='arrow'||s.shape==='underline');
+    // The image is cropped to the line's outer edge, so the shape is the cell
+    // area minus one line width. Then the whole PNG is exactly the cells.
+    var W=s.cols*s.cw, H=s.rows*s.rh;
+    var wantW=W-s.lw, wantH=H-s.lw;
+    s.w=clamp(wantW,lw[0],lw[1]);
+    if(!line)s.h=clamp(wantH,lh[0],lh[1]);
+    var turned=s.rot!==0;
+    s.rot=0; s.scale=1; ratio=s.h/s.w;
+    refresh();
+    var size=line?(s.cols+(s.cols>1?' columns':' column')):(s.cols+' × '+s.rows+' cells');
+    var off=(s.w!==wantW)||(!line&&s.h!==wantH);
+    msg(off?'Could not fit '+size+' exactly at this line width. Try a thinner line or a different size.'
+           :'Sized to '+size+' ('+W+(line?'':' × '+H)+' px). Drop the image on the top-left corner of the first cell.'
+            +(turned?' Rotation reset to 0°.':'')+' Select Fit again if you change the line width.');
+  }
+  CELLS.forEach(function(k){
+    $(k).addEventListener('change',function(){readCell(k);refresh();});
+    $(k).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();fitCells();}});
+  });
+  $('fitCells').addEventListener('click',fitCells);
 
   function msg(t){$('msg').textContent=t;}
 
@@ -513,18 +740,45 @@
     });
   }
 
-  $('copy').addEventListener('click',function(){
+  function copyPng(){
     if(!navigator.clipboard||!window.ClipboardItem){msg('Copy is not supported here. Use Download PNG.');return;}
     var p=toBlob();
     navigator.clipboard.write([new ClipboardItem({'image/png':p})]).then(
       function(){msg('Copied. Paste it into Sheets, Slides or Docs.');},
       function(){msg('Copy was blocked by the browser. Use Download PNG.');}
     );
+  }
+  $('copy').addEventListener('click',copyPng);
+
+  // Reset only the current shape's own settings. Other shapes, export size and
+  // cell sizes are left alone.
+  $('reset').addEventListener('click',function(){
+    PER.forEach(function(k){s[k]=DEF[k];});
+    ratio=s.h/s.w;
+    refresh();
+    var name=document.querySelector('#shapes [data-shape="'+s.shape+'"]').textContent;
+    msg(name+' reset to defaults.');
+  });
+
+  // Keyboard shortcuts: 1-7 pick a shape, Ctrl/Cmd+C copies the PNG
+  var isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent||'');
+  if(isMac)$('modkey').textContent='⌘';
+  document.addEventListener('keydown',function(e){
+    if($('view-home').hidden||!menu.hidden||e.altKey||e.shiftKey)return;
+    var t=e.target, tag=t&&t.tagName;
+    if(tag==='TEXTAREA'||(t&&t.isContentEditable)||(tag==='INPUT'&&/^(text|number|search|email|url|tel|password)$/i.test(t.type)))return;
+    if((e.ctrlKey||e.metaKey)&&(e.key==='c'||e.key==='C')){
+      if(window.getSelection&&String(window.getSelection()))return; // let normal text copy work
+      e.preventDefault(); copyPng(); return;
+    }
+    if(!e.ctrlKey&&!e.metaKey&&/^[1-7]$/.test(e.key)){
+      switchShape(SHAPES[+e.key-1]);
+    }
   });
 
   $('save').addEventListener('click',function(){
     toBlob().then(function(blob){
-      var name='ping-'+s.shape+'.png';
+      var name='callout-'+s.shape+'.png';
       var useClaude=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads'):Promise.resolve(null);
       return useClaude.then(function(d){
         if(d&&d.save){
